@@ -59,10 +59,6 @@ export default defineConfig({
                 kishore: path.resolve(root, 'kishore/index.html'),
             },
             output: {
-                manualChunks: {
-                    vendor: ['react', 'react-dom', 'react-router-dom'],
-                    ui: ['framer-motion', 'lucide-react', 'sonner'],
-                },
             },
         },
     },
