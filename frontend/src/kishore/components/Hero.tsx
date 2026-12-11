@@ -33,7 +33,6 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
     const el = video.current!,
       hero = section.current!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const mobile = matchMedia('(pointer: coarse), (max-width: 720px)');
     let active = true;
     let starting = false;
     const canPlay = () =>
@@ -44,8 +43,6 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
       setMuted(true);
       setMutedPreview(true);
     }
-
-    if (mobile.matches && !reduced.matches) mutePreview();
 
     const sync = async () => {
       if (!canPlay()) {
@@ -157,7 +154,6 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
           <div className="hero-screen">
             <video
               ref={video}
-              src="/kishore-media/videos/landing_page.mp4"
               poster="/kishore-media/images/hero-poster.webp"
               preload="auto"
               playsInline
@@ -177,7 +173,10 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
                 setEnded(true);
                 setPlaying(false);
               }}
-            />
+            >
+              <source media="(max-width: 720px)" src="/kishore-media/videos/welcome-mobile.mp4" type="video/mp4" />
+              <source src="/kishore-media/videos/welcome-hd.mp4" type="video/mp4" />
+            </video>
             <img
               className={'final-frame ' + (ended ? 'shown' : '')}
               src="/kishore-media/images/hero-final.webp"
@@ -190,6 +189,11 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
             {ended && <CursorPortrait hero={section} />}
           </div>
         </div>
+        {mutedPreview && (
+          <button className="hero-enable-sound" onClick={playWithSound}>
+            <Volume2 size={16} aria-hidden="true" /> Play with sound
+          </button>
+        )}
         <div className="hero-content wrap">
           <div className="hero-copy">
             <div className="greeting">

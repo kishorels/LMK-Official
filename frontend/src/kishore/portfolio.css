@@ -1883,3 +1883,23 @@ footer {
   .showcase-copy h3 { font-size: clamp(34px, 9vw, 56px); }
   .showcase-cards { height: clamp(210px, 52vw, 310px); }
 }
+
+.hero-enable-sound {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 18px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #ffffff9c;
+  border-radius: 99px;
+  background: #47000de6;
+  color: white;
+  font: 650 14px/1.2 var(--font-body), sans-serif;
+}
+@media (max-width: 720px) {
+  .hero-enable-sound { top: 76px; bottom: auto; }
+}

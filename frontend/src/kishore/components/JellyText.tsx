@@ -1,3 +1,12 @@
+import { useSyncExternalStore } from 'react';
+
+const hover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+function subscribe(update: () => void) {
+  hover.addEventListener('change', update);
+  return () => hover.removeEventListener('change', update);
+}
+const hasHover = () => hover.matches;
+
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 export default function JellyText({
@@ -7,6 +16,8 @@ export default function JellyText({
   children: string;
   className?: string;
 }) {
+  const animate = useSyncExternalStore(subscribe, hasHover);
+  if (!animate) return <span className={className}>{children}</span>;
   if (!children) return null;
 
   return (

@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import sitemap from 'vite-plugin-sitemap';
 import path from 'path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { blogPosts } from './src/data/blogPosts.js';
@@ -22,6 +23,10 @@ export default defineConfig({
         react(),
         {
             name: 'kishore-portfolio-route',
+            transformIndexHtml(html) {
+                const loader = readFileSync(path.join(root, 'kishore/loading.html'), 'utf8');
+                return html.replace('<body>', '<body>' + loader);
+            },
             configureServer: servePortfolio,
             configurePreviewServer: servePortfolio,
         },

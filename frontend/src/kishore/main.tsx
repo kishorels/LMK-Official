@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import portfolioDocument from '../../kishore/index.html?raw';
 import JellyText from './components/JellyText';
@@ -13,9 +14,31 @@ if (document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.pathname !
   document.head.append(...portfolioHead.querySelectorAll(portfolioTags));
 }
 
+function PortfolioReady() {
+  useEffect(() => {
+    const video = document.querySelector<HTMLVideoElement>('.hero-screen video');
+    let active = true;
+    const reveal = () => {
+      void document.fonts.ready.then(() => {
+        if (active) document.documentElement.removeAttribute('data-loading-portfolio');
+      });
+    };
+    if (!video || video.error || video.readyState >= 3) reveal();
+    video?.addEventListener('canplay', reveal, { once: true });
+    video?.addEventListener('error', reveal, { once: true });
+    return () => {
+      active = false;
+      video?.removeEventListener('canplay', reveal);
+      video?.removeEventListener('error', reveal);
+    };
+  }, []);
+  return null;
+}
+
 createRoot(document.getElementById('root')!).render(
   <>
     <a className="skip" href="#main"><JellyText>Skip to content</JellyText></a>
     <Portfolio />
+    <PortfolioReady />
   </>,
 );

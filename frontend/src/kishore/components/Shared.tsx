@@ -31,7 +31,7 @@ export function SocialLinks() {
     <div className="social-links">
       {socials.map((s) => (
         <a key={s.name} href={s.url} aria-label={s.name}>
-          <img src={'/kishore-media/icons/' + s.icon + '.svg'} alt="" width="20" height="20" />
+          <img src={'/kishore-media/icons/' + s.icon + '.webp'} alt="" width="20" height="20" />
         </a>
       ))}
       {profile.email && (

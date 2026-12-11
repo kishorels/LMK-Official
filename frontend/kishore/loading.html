@@ -1,0 +1,39 @@
+<style>
+  #kishore-loader { display: none; }
+  html[data-loading-portfolio] #kishore-loader {
+    position: fixed; inset: 0; z-index: 2147483646;
+    display: grid; place-content: center; justify-items: center; gap: 14px;
+    background: #79020d; color: #fff; font: 600 15px/1.4 system-ui,sans-serif;
+  }
+  #kishore-loader::before {
+    content: ''; width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid #ffffff55; border-top-color: white;
+    animation: kishore-loading .75s linear infinite;
+  }
+  @keyframes kishore-loading { to { transform: rotate(1turn); } }
+  @media (prefers-reduced-motion: reduce) { #kishore-loader::before { animation: none; } }
+</style>
+<div id="kishore-loader" role="status">Loading portfolio…</div>
+<script>
+  (() => {
+    const page = document.documentElement;
+    function showLoader() {
+      page.setAttribute('data-loading-portfolio', '');
+      setTimeout(() => page.removeAttribute('data-loading-portfolio'), 8000);
+    }
+    if (/^\/kishore(?:\/index\.html|\/)?$/.test(location.pathname)) {
+      showLoader();
+      const poster = document.createElement('link');
+      poster.rel = 'preload';
+      poster.as = 'image';
+      poster.href = '/kishore-media/images/hero-poster.webp';
+      document.head.append(poster);
+    } else {
+      document.addEventListener('click', event => {
+        if (!event.defaultPrevented && event.button === 0 && !event.ctrlKey && !event.metaKey &&
+            !event.altKey && !event.shiftKey && event.target.closest?.('a[href="/kishore"]')) showLoader();
+      });
+      window.addEventListener('pageshow', () => page.removeAttribute('data-loading-portfolio'));
+    }
+  })();
+</script>

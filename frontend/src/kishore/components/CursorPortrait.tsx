@@ -89,7 +89,7 @@ export default function CursorPortrait({ hero }: { hero: RefObject<HTMLElement |
   }, [enabled, hero]);
 
   return enabled ? (
-    <video ref={surface} className="cursor-portrait" src="/kishore-media/videos/portrait-gaze.mp4"
+    <video ref={surface} className="cursor-portrait" src="/kishore-media/videos/portrait-turn.mp4"
       preload="auto" muted playsInline aria-hidden="true" />
   ) : null;
 }

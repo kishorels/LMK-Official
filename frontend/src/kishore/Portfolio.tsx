@@ -121,7 +121,7 @@ export default function Portfolio() {
                         ) : (
                           <img
                             loading="lazy"
-                            src={'/kishore-media/icons/' + icon + '.svg'}
+                            src={'/kishore-media/icons/' + icon + '.webp'}
                             width="19"
                             height="19"
                             alt=""

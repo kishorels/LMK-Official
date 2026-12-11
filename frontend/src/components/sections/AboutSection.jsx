@@ -359,7 +359,7 @@ export const AboutSection = () => {
                 </motion.button>
               </Link>
               <a href="/kishore" className="inline-flex items-center justify-center gap-2 rounded-md border border-primary/30 px-6 py-3 font-semibold text-primary transition hover:bg-primary/10">
-                Kishore?s Portfolio <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Kishore’s Portfolio <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <Link to="/products">
                 <motion.button
