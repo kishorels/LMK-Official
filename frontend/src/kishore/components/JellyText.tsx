@@ -1,4 +1,4 @@
-import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 const hover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
 function subscribe(update: () => void) {
@@ -24,12 +24,13 @@ export default function JellyText({
   className?: string;
 }) {
   const animate = useContext(HoverContext);
+  const [hovered, setHovered] = useState(false);
   if (!animate) return className ? <span className={className}>{children}</span> : children;
   if (!children) return null;
 
   return (
-    <span className={className}>
-      {Array.from(graphemes.segment(children), ({ segment, index }) =>
+    <span className={className} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
+      {hovered ? Array.from(graphemes.segment(children), ({ segment, index }) =>
         /\s/u.test(segment) ? (
           segment
         ) : (
@@ -38,7 +39,7 @@ export default function JellyText({
             <span aria-hidden="true" data-jelly-glyph={segment} />
           </span>
         ),
-      )}
+      ) : children}
     </span>
   );
 }

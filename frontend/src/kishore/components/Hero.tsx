@@ -26,7 +26,7 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
   const [playing, setPlaying] = useState(false),
     [ended, setEnded] = useState(false),
     [muted, setMuted] = useState(false),
-    [mutedPreview, setMutedPreview] = useState(false),
+    [needsTap, setNeedsTap] = useState(false),
     [started, setStarted] = useState(false),
     [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -37,12 +37,6 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
     let starting = false;
     const canPlay = () =>
       !finished.current && visible.current && !document.hidden && !userPaused.current;
-
-    function mutePreview() {
-      el.muted = true;
-      setMuted(true);
-      setMutedPreview(true);
-    }
 
     const sync = async () => {
       if (!canPlay()) {
@@ -59,22 +53,8 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
         if (!active || !canPlay() || !(error instanceof DOMException) || error.name !== 'NotAllowedError') {
           return;
         }
-        if (el.muted) {
-          blocked.current = true;
-          return;
-        }
-        mutePreview();
-        try {
-          await el.play();
-        } catch (fallbackError) {
-          if (
-            active &&
-            fallbackError instanceof DOMException &&
-            fallbackError.name === 'NotAllowedError'
-          ) {
-            blocked.current = true;
-          }
-        }
+        blocked.current = true;
+        setNeedsTap(true);
       } finally {
         starting = false;
       }
@@ -99,24 +79,15 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
     userPaused.current = false;
     blocked.current = false;
     void el.play().catch((err: DOMException) => {
-      if (err.name === 'NotAllowedError') blocked.current = true;
-      else if (err.name !== 'AbortError') setFailed(true);
+      if (err.name === 'NotAllowedError') {
+        blocked.current = true;
+        setNeedsTap(true);
+      } else if (err.name !== 'AbortError') setFailed(true);
     });
   }
-  function playWithSound() {
+  function startIntro() {
     const el = video.current;
-    if (!el || !visible.current || document.hidden || failed) return;
-    if (mutedPreview) {
-      el.currentTime = 0;
-      finished.current = false;
-      setEnded(false);
-      setMutedPreview(false);
-    } else if (finished.current) {
-      return;
-    }
-    el.muted = false;
-    setMuted(false);
-    playFromGesture(el);
+    if (el && visible.current && !document.hidden && !failed && !finished.current) playFromGesture(el);
   }
   function togglePlay() {
     const el = video.current;
@@ -124,8 +95,6 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
     if (!el.paused) {
       userPaused.current = true;
       el.pause();
-    } else if (!started) {
-      playWithSound();
     } else {
       playFromGesture(el);
     }
@@ -138,11 +107,11 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
       className="hero"
       onClick={(event) => {
         if (
-          (blocked.current || mutedPreview) &&
+          needsTap &&
           event.target instanceof Element &&
           !event.target.closest('button, a')
         )
-          playWithSound();
+          startIntro();
       }}
     >
       <div className="hero-stage">
@@ -153,15 +122,17 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
               poster={matchMedia('(max-width: 720px)').matches
                 ? '/kishore-media/images/hero-poster-mobile.webp'
                 : '/kishore-media/images/hero-poster.webp'}
-              preload="auto"
+              preload="metadata"
               playsInline
               aria-label="Kishore’s spoken welcome"
-              onError={() => setFailed(true)}
+              onError={event => { if (event.currentTarget.error) setFailed(true); }}
               onPlaying={() => {
                 if (document.hidden || !visible.current || finished.current || userPaused.current) {
                   video.current?.pause();
                   return;
                 }
+                setFailed(false);
+                setNeedsTap(false);
                 setPlaying(true);
                 setStarted(true);
               }}
@@ -173,7 +144,7 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
               }}
             >
               <source media="(max-width: 720px)" src="/kishore-media/videos/welcome-mobile.mp4" type="video/mp4" />
-              <source src="/kishore-media/videos/welcome-hd.mp4" type="video/mp4" />
+              <source src="/kishore-media/videos/welcome-hd.mp4" type="video/mp4" onError={() => setFailed(true)} />
             </video>
             {ended && <img
               className="final-frame shown"
@@ -187,8 +158,8 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
             {ended && <CursorPortrait hero={section} />}
           </div>
         </div>
-        {mutedPreview && (
-          <button className="hero-enable-sound" onClick={playWithSound}>
+        {needsTap && !failed && (
+          <button className="hero-enable-sound" onClick={startIntro}>
             <Volume2 size={16} aria-hidden="true" /> Play with sound
           </button>
         )}
@@ -244,11 +215,7 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
           <span>08</span>
         </div>
         <div className="audio-control">
-          {ended && mutedPreview ? (
-            <button onClick={playWithSound} className="intro-button">
-              <Volume2 size={17} /> <JellyText>Play intro with sound</JellyText>
-            </button>
-          ) : ended ? (
+          {ended ? (
             <span className="audio-state">
               <Check size={17} /> <JellyText>Intro played</JellyText>
             </span>
@@ -272,15 +239,12 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
               {started && (
                 <button
                   className="mute-button"
-                  aria-label={
-                    mutedPreview ? 'Play intro with sound' : muted ? 'Unmute intro' : 'Mute intro'
-                  }
+                  aria-label={muted ? 'Unmute intro' : 'Mute intro'}
                   onClick={() => {
-                    if (mutedPreview) {
-                      playWithSound();
-                    } else if (video.current) {
-                      video.current.muted = !muted;
-                      setMuted(!muted);
+                    const el = video.current;
+                    if (el) {
+                      el.muted = !el.muted;
+                      setMuted(el.muted);
                     }
                   }}
                 >
