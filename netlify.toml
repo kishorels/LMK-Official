@@ -1,8 +1,13 @@
 [build]
   base = "frontend"
   command = "npm install && npm run build"
-  publish = "build"
+  publish = "dist"
   functions = "netlify/functions"
+
+[[redirects]]
+  from = "/kishore"
+  to = "/kishore/index.html"
+  status = 200
 
 # Handle client-side routing for React
 [[redirects]]

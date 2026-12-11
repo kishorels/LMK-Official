@@ -6,6 +6,9 @@ services:
     staticPublishPath: dist
     rootDir: frontend
     routes:
+      - type: rewrite
+        source: /kishore
+        destination: /kishore/index.html
       # Rewrites all requests to index.html for React Router support
       - type: rewrite
         source: /*
