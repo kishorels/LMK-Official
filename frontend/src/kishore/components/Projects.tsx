@@ -34,6 +34,7 @@ export default function Projects() {
   const dialog = useRef<HTMLDialogElement>(null);
   const showcase = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
+  const [nearby, setNearby] = useState(false);
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -45,10 +46,18 @@ export default function Projects() {
     sync();
     preference.addEventListener('change', sync);
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.2 });
+    const preload = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNearby(true);
+        preload.disconnect();
+      }
+    }, { rootMargin: '400px' });
+    preload.observe(showcase.current!);
     observer.observe(showcase.current!);
     return () => {
       preference.removeEventListener('change', sync);
       observer.disconnect();
+      preload.disconnect();
     };
   }, []);
   useEffect(() => {
@@ -67,7 +76,7 @@ export default function Projects() {
   return (
     <section id="projects" data-nav="projects" className="projects">
       <div className="project-showcase" ref={showcase} aria-label="Featured projects carousel">
-        <div key={slide} className="project-backdrop" style={{ backgroundImage: `url("${featured.image}")` }} />
+        <div key={slide} className="project-backdrop" style={nearby ? { backgroundImage: `url("${featured.image}")` } : undefined} />
         <Wave fill="var(--ink)" single />
         <div className="showcase-inner wrap">
           <div className="showcase-copy">
@@ -90,7 +99,7 @@ export default function Projects() {
                 return <button key={p.name} data-position={position}
                   className="showcase-card" tabIndex={-1} aria-hidden={offset > 2}
                   aria-label={p.name} onClick={() => offset === 0 ? details(i) : setSlide(i)}>
-                  <img src={p.image} alt="" loading="lazy" />
+                  <img src={nearby && position < 3 ? p.image : undefined} alt="" loading="lazy" />
                   <span><small>{String(i + 1).padStart(2, '0')}</small><JellyText>{p.name}</JellyText></span>
                 </button>;
               })}
@@ -115,8 +124,6 @@ export default function Projects() {
       >
         <div className="dialog-content">
           <button
-
-            autoFocus
             className="close-dialog"
             onClick={() => dialog.current?.close()}
             aria-label="Close project"
@@ -125,7 +132,7 @@ export default function Projects() {
           </button>
           <figure>
             <img
-              src={selected.image}
+              src={dialogOpen ? selected.image : undefined}
               width="418"
               height="418"
               loading="lazy"

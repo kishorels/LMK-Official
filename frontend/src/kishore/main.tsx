@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import portfolioDocument from '../../kishore/index.html?raw';
-import JellyText from './components/JellyText';
+import JellyText, { JellyTextProvider } from './components/JellyText';
 import Portfolio from './Portfolio';
 import './portfolio.css';
 
@@ -19,26 +19,28 @@ function PortfolioReady() {
     const video = document.querySelector<HTMLVideoElement>('.hero-screen video');
     let active = true;
     const reveal = () => {
-      void document.fonts.ready.then(() => {
-        if (active) document.documentElement.removeAttribute('data-loading-portfolio');
-      });
+      if (active) document.documentElement.removeAttribute('data-loading-portfolio');
     };
-    if (!video || video.error || video.readyState >= 3) reveal();
-    video?.addEventListener('canplay', reveal, { once: true });
-    video?.addEventListener('error', reveal, { once: true });
+    const poster = new Image();
+    if (video?.poster) {
+      poster.src = video.poster;
+      void poster.decode().then(reveal, reveal);
+      video.addEventListener('loadeddata', reveal, { once: true });
+    } else {
+      reveal();
+    }
     return () => {
       active = false;
-      video?.removeEventListener('canplay', reveal);
-      video?.removeEventListener('error', reveal);
+      video?.removeEventListener('loadeddata', reveal);
     };
   }, []);
   return null;
 }
 
 createRoot(document.getElementById('root')!).render(
-  <>
+  <JellyTextProvider>
     <a className="skip" href="#main"><JellyText>Skip to content</JellyText></a>
     <Portfolio />
     <PortfolioReady />
-  </>,
+  </JellyTextProvider>,
 );

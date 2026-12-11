@@ -15,7 +15,6 @@ import Navigation from './components/Navigation';
 import Hero from './components/Hero';
 import Expertise from './components/Expertise';
 import Projects from './components/Projects';
-import Motion from './components/Motion';
 import ContactForm from './components/ContactForm';
 import JellyText from './components/JellyText';
 import { Label, SocialLinks, Wave } from './components/Shared';
@@ -41,6 +40,9 @@ export default function Portfolio() {
               <div className="portrait-ring" />
               <img
                 src="/kishore-media/images/about-portrait.webp"
+                srcSet="/kishore-media/images/about-portrait-420.webp 420w, /kishore-media/images/about-portrait.webp 600w"
+                sizes="(max-width: 720px) clamp(160px, 52vw, 265px), 360px"
+                decoding="async"
                 alt="Kishore wearing headphones"
                 width="600"
                 height="630"
@@ -261,7 +263,6 @@ export default function Portfolio() {
           </div>
         </div>
       </footer>
-      <Motion />
     </>
   );
 }

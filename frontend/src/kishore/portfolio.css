@@ -1903,3 +1903,45 @@ footer {
 @media (max-width: 720px) {
   .hero-enable-sound { top: 76px; bottom: auto; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal, .tech-tools, .expert-card {
+      animation: portfolio-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .journey, .timeline { view-timeline-name: --section-progress; }
+    #trail-mask path, .timeline-stem {
+      animation: draw-trail linear both;
+      animation-timeline: --section-progress;
+      animation-range: entry 30% exit 10%;
+    }
+    .timeline-stem { animation-name: grow-stem; transform-origin: top; }
+  }
+}
+@keyframes portfolio-enter {
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes draw-trail {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes grow-stem {
+  from { scale: 1 0; }
+  to { scale: 1; }
+}
+
+/* Reserve the mobile layout while the browser skips painting distant sections. */
+@media (max-width: 720px) {
+  .expertise, .experience, .achievements, .contact, footer {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--section-height);
+  }
+  .expertise { --section-height: 1590px; }
+  .experience { --section-height: 550px; }
+  .achievements { --section-height: 570px; }
+  .contact { --section-height: 700px; }
+  footer { --section-height: 310px; }
+}

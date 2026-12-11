@@ -10,24 +10,25 @@ export default function Navigation() {
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('section[data-nav]'));
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const position = Math.min(135, window.innerHeight * 0.24);
-      const section = sections.findLast((s) => s.getBoundingClientRect().top <= position);
-      setActive(section?.dataset.nav || 'home');
-      setScrolled(window.scrollY > 24);
+    let observer: IntersectionObserver;
+    const observeSections = () => {
+      observer?.disconnect();
+      const edge = Math.min(135, Math.floor(innerHeight * 0.24));
+      observer = new IntersectionObserver(entries => {
+        const current = entries.find(entry => entry.isIntersecting);
+        if (current) setActive((current.target as HTMLElement).dataset.nav || 'home');
+      }, { rootMargin: `-${edge}px 0px -${Math.max(0, innerHeight - edge - 1)}px 0px` });
+      sections.forEach(section => observer.observe(section));
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
+    const updateHeader = () => setScrolled(window.scrollY > 24);
+    observeSections();
+    updateHeader();
+    window.addEventListener('scroll', updateHeader, { passive: true });
+    window.addEventListener('resize', observeSections);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      observer.disconnect();
+      window.removeEventListener('scroll', updateHeader);
+      window.removeEventListener('resize', observeSections);
     };
   }, []);
   useEffect(() => {

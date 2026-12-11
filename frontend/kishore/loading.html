@@ -23,11 +23,16 @@
     }
     if (/^\/kishore(?:\/index\.html|\/)?$/.test(location.pathname)) {
       showLoader();
-      const poster = document.createElement('link');
-      poster.rel = 'preload';
-      poster.as = 'image';
-      poster.href = '/kishore-media/images/hero-poster.webp';
-      document.head.append(poster);
+      if (!document.querySelector('link[rel="preload"][href="/kishore-media/images/hero-poster.webp"]')) {
+        const poster = document.createElement('link');
+        poster.rel = 'preload';
+        poster.as = 'image';
+        poster.fetchPriority = 'high';
+        poster.href = matchMedia('(max-width: 720px)').matches
+          ? '/kishore-media/images/hero-poster-mobile.webp'
+          : '/kishore-media/images/hero-poster.webp';
+        document.head.append(poster);
+      }
     } else {
       document.addEventListener('click', event => {
         if (!event.defaultPrevented && event.button === 0 && !event.ctrlKey && !event.metaKey &&

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
 const hover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
 function subscribe(update: () => void) {
@@ -6,6 +6,13 @@ function subscribe(update: () => void) {
   return () => hover.removeEventListener('change', update);
 }
 const hasHover = () => hover.matches;
+
+const HoverContext = createContext(false);
+
+export function JellyTextProvider({ children }: { children: ReactNode }) {
+  const animate = useSyncExternalStore(subscribe, hasHover);
+  return <HoverContext.Provider value={animate}>{children}</HoverContext.Provider>;
+}
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
@@ -16,8 +23,8 @@ export default function JellyText({
   children: string;
   className?: string;
 }) {
-  const animate = useSyncExternalStore(subscribe, hasHover);
-  if (!animate) return <span className={className}>{children}</span>;
+  const animate = useContext(HoverContext);
+  if (!animate) return className ? <span className={className}>{children}</span> : children;
   if (!children) return null;
 
   return (

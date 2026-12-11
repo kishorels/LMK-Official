@@ -1,22 +1,18 @@
-import { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef } from 'react';
 import { expertise } from '../lib/content';
 import { Label, Wave } from './Shared';
 import JellyText from './JellyText';
-gsap.registerPlugin(ScrollTrigger);
 export default function Expertise() {
   const section = useRef<HTMLElement>(null),
     track = useRef<HTMLDivElement>(null),
     svg = useRef<SVGSVGElement>(null),
     stem = useRef<SVGPathElement>(null),
     mask = useRef<SVGPathElement>(null);
-  useLayoutEffect(() => {
+  useEffect(() => {
     const area = track.current!,
       rows = Array.from(area.querySelectorAll<HTMLElement>('.journey-row'));
     const intro = section.current!.querySelector<HTMLElement>('.journey-intro')!;
     const measure = () => {
-      area.style.setProperty('--intro-clearance', intro.offsetHeight + 20 + 'px');
       const width = area.clientWidth,
         height = area.clientHeight;
       const points = rows.map((row, i) => {
@@ -52,57 +48,27 @@ export default function Expertise() {
       stem.current?.setAttribute('d', d);
       mask.current?.setAttribute('d', d);
     };
-    measure();
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(
-        mask.current,
-        { attr: { 'stroke-dashoffset': 1 } },
-        {
-          attr: { 'stroke-dashoffset': 0 },
-          ease: 'none',
-          scrollTrigger: { trigger: area, start: 'top 86%', end: 'bottom 68%', scrub: 0.15 },
-        },
-      );
-      rows.forEach((row, i) =>
-        gsap.fromTo(
-          row.firstElementChild,
-          {
-            opacity: 0,
-            xPercent: i % 2 ? -6 : 6,
-            y: 26,
-            scale: 0.95,
-            rotation: i % 2 ? -5 : 5,
-            rotationY: i % 2 ? -4 : 4,
-          },
-          {
-            opacity: 1,
-            xPercent: 0,
-            y: 0,
-            scale: 1,
-            rotation: i % 2 ? -2 : 2,
-            rotationY: 0,
-            ease: 'power1.out',
-            scrollTrigger: {
-              trigger: row,
-              start: 'top 95%',
-              end: 'top 70%',
-              scrub: 0.15,
-              invalidateOnRefresh: true,
-            },
-          },
-        ),
-      );
+    const resize = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        if (entry.target === intro) {
+          area.style.setProperty('--intro-clearance', Math.ceil(entry.contentRect.height + 20) + 'px');
+        }
+      }
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
     });
-    const resize = new ResizeObserver(() => {
-      measure();
-      ScrollTrigger.refresh();
-    });
-    resize.observe(area);
-    resize.observe(intro);
+    let frame = 0;
+    const nearby = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearby.disconnect();
+      resize.observe(area);
+      resize.observe(intro);
+    }, { rootMargin: '400px' });
+    nearby.observe(section.current!);
     return () => {
+      nearby.disconnect();
       resize.disconnect();
-      mm.revert();
+      cancelAnimationFrame(frame);
     };
   }, []);
   return (
@@ -178,6 +144,9 @@ export default function Expertise() {
                 </div>
                 <img
                   src={'/kishore-media/images/expertise-' + (i + 1) + '.webp'}
+                  srcSet={`/kishore-media/images/expertise-${i + 1}-160.webp 160w, /kishore-media/images/expertise-${i + 1}.webp 420w`}
+                  sizes="(max-width: 720px) 76px, 112px"
+                  decoding="async"
                   loading="lazy"
                   alt=""
                   width={210}

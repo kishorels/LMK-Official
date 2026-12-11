@@ -79,10 +79,6 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
         starting = false;
       }
     };
-    const rect = hero.getBoundingClientRect();
-    const visibleHeight = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0);
-    visible.current = visibleHeight >= rect.height * 0.15;
-    sync();
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible.current = entry.isIntersecting && entry.intersectionRatio >= 0.15;
@@ -154,7 +150,9 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
           <div className="hero-screen">
             <video
               ref={video}
-              poster="/kishore-media/images/hero-poster.webp"
+              poster={matchMedia('(max-width: 720px)').matches
+                ? '/kishore-media/images/hero-poster-mobile.webp'
+                : '/kishore-media/images/hero-poster.webp'}
               preload="auto"
               playsInline
               aria-label="Kishore’s spoken welcome"
@@ -177,15 +175,15 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
               <source media="(max-width: 720px)" src="/kishore-media/videos/welcome-mobile.mp4" type="video/mp4" />
               <source src="/kishore-media/videos/welcome-hd.mp4" type="video/mp4" />
             </video>
-            <img
-              className={'final-frame ' + (ended ? 'shown' : '')}
+            {ended && <img
+              className="final-frame shown"
               src="/kishore-media/images/hero-final.webp"
               alt=""
               aria-hidden="true"
               fetchPriority="low"
               width="1920"
               height="1080"
-            />
+            />}
             {ended && <CursorPortrait hero={section} />}
           </div>
         </div>
@@ -243,7 +241,7 @@ export default function Hero({ initialMonths }: { initialMonths: number }) {
             <JellyText>01</JellyText>
           </b>
           <i />
-          <JellyText>08</JellyText>
+          <span>08</span>
         </div>
         <div className="audio-control">
           {ended && mutedPreview ? (
