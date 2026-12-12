@@ -10,6 +10,7 @@ import {
   Layers3,
   Lightbulb,
   Mail,
+  Phone,
 } from 'lucide-react';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
@@ -220,13 +221,27 @@ export default function Portfolio() {
               <p>
                 <JellyText>Have an idea, a project, or an opportunity? I’d love to hear from you.</JellyText>
               </p>
-              {profile.email && (
-                <a className="email" href={'mailto:' + profile.email}>
-                  <Mail size={18} />
-                  <JellyText>{profile.email}</JellyText>
-                  <ArrowUpRight size={16} />
-                </a>
-              )}
+              <div className="contact-links">
+                {profile.email && (
+                  <a className="email" href={'mailto:' + profile.email}>
+                    <Mail size={18} />
+                    <JellyText>{profile.email}</JellyText>
+                    <ArrowUpRight size={16} />
+                  </a>
+                )}
+                {profile.phone && (
+                  <a
+                    className="email"
+                    href={profile.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Phone size={18} />
+                    <JellyText>{`${profile.phone} (WhatsApp)`}</JellyText>
+                    <ArrowUpRight size={16} />
+                  </a>
+                )}
+              </div>
               <SocialLinks />
             </div>
             <ContactForm />

@@ -1,16 +1,23 @@
 import React, { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, CheckCircle, Loader2 } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CheckCircle, Loader2, MessageCircle } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { Card, CardContent } from '../ui/card';
-import { sendContactMessage } from '../../lib/contactEmail';
+import {
+  buildContactWhatsAppUrl,
+  contactEmail,
+  contactPhone,
+  contactWhatsappBaseUrl,
+  sendContactMessage,
+} from '../../lib/contactEmail';
 
 const contactInfo = [
-  { icon: Mail, label: 'Email', value: 'kishorepa64@gmail.com', href: 'mailto:kishorepa64@gmail.com', color: 'text-primary' },
-  { icon: Phone, label: 'Phone', value: '+91 6374308218', href: 'tel:+916374308218', color: 'text-secondary' },
+  { icon: Mail, label: 'Email', value: contactEmail, href: `mailto:${contactEmail}`, color: 'text-primary' },
+  { icon: Phone, label: 'Phone', value: contactPhone, href: 'tel:+916374308218', color: 'text-secondary' },
+  { icon: MessageCircle, label: 'WhatsApp', value: contactPhone, href: contactWhatsappBaseUrl, color: 'text-emerald-500', external: true },
   { icon: MapPin, label: 'Location', value: 'Nagercoil, India', href: '#', color: 'text-pink' },
 ];
 
@@ -25,6 +32,8 @@ export const ContactSection = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState('');
+  const [emailFailed, setEmailFailed] = useState(false);
 
   const handleChange = (e) => {
     setFormState(prev => ({
@@ -35,21 +44,28 @@ export const ContactSection = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
+    setEmailFailed(false);
+    const nextWhatsappUrl = buildContactWhatsAppUrl(formState);
 
     try {
       await sendContactMessage(formState);
 
       setIsSubmitting(false);
       setIsSubmitted(true);
+      setWhatsappUrl(nextWhatsappUrl);
       setFormState({ name: '', email: '', subject: '', message: '' });
 
-      // Reset success state after 5 seconds
-      setTimeout(() => setIsSubmitted(false), 5000);
+      window.open(nextWhatsappUrl, '_blank', 'noopener,noreferrer');
     } catch (error) {
       console.error('Error sending email:', error);
       setIsSubmitting(false);
-      alert('Failed to send message. Please try again later or email directly at kishorepa64@gmail.com');
+      setEmailFailed(true);
+      setIsSubmitted(true);
+      setWhatsappUrl(nextWhatsappUrl);
+
+      window.open(nextWhatsappUrl, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -115,6 +131,8 @@ export const ContactSection = () => {
                 <motion.a
                   key={item.label}
                   href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
                   initial={{ opacity: 0, y: 20 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ delay: 0.3 + index * 0.1 }}
@@ -172,11 +190,37 @@ export const ContactSection = () => {
                       <CheckCircle className="w-8 h-8 text-success" />
                     </div>
                     <h3 className="text-2xl font-display font-bold text-foreground mb-2">
-                      Message Sent!
+                      {emailFailed ? 'Continue on WhatsApp' : 'Message Sent!'}
                     </h3>
-                    <p className="text-muted-foreground">
-                      Thank you for reaching out. We'll get back to you soon!
+                    <p className="text-muted-foreground mb-6">
+                      {emailFailed
+                        ? `Email delivery failed, so send your filled details directly to WhatsApp (${contactPhone}) or email ${contactEmail}.`
+                        : `Sent to ${contactEmail}. Your details are also ready to send on WhatsApp (${contactPhone}).`}
                     </p>
+                    {whatsappUrl && (
+                      <div className="flex flex-wrap justify-center gap-3">
+                        <a
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm transition-colors"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          Send on WhatsApp ({contactPhone})
+                        </a>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            setIsSubmitted(false);
+                            setEmailFailed(false);
+                            setWhatsappUrl('');
+                          }}
+                        >
+                          {emailFailed ? 'Back to Form' : 'Send Another Message'}
+                        </Button>
+                      </div>
+                    )}
                   </motion.div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-6">

@@ -1,4 +1,4 @@
-import { contactEmail } from '../../lib/contactEmail';
+import { contactEmail, contactPhone, contactWhatsappBaseUrl } from '../../lib/contactEmail';
 
 export const profile = {
   name: 'Kishore',
@@ -9,6 +9,8 @@ export const profile = {
   interests:
     'My interests extend into mobile applications, artificial intelligence, automation, games, 3D interactive experiences, and connected devices.',
   email: contactEmail,
+  phone: contactPhone,
+  whatsappUrl: contactWhatsappBaseUrl,
 };
 export const navigation = [
   ['home', 'Home'],
