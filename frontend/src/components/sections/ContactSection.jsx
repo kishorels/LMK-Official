@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, CheckCircle, Loader2, MessageCircle } from 'lucide-react';
+import { Phone, MapPin, CheckCircle, MessageCircle } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -8,14 +8,11 @@ import { Textarea } from '../ui/textarea';
 import { Card, CardContent } from '../ui/card';
 import {
   buildContactWhatsAppUrl,
-  contactEmail,
   contactPhone,
   contactWhatsappBaseUrl,
-  sendContactMessage,
 } from '../../lib/contactEmail';
 
 const contactInfo = [
-  { icon: Mail, label: 'Email', value: contactEmail, href: `mailto:${contactEmail}`, color: 'text-primary' },
   { icon: Phone, label: 'Phone', value: contactPhone, href: 'tel:+916374308218', color: 'text-secondary' },
   { icon: MessageCircle, label: 'WhatsApp', value: contactPhone, href: contactWhatsappBaseUrl, color: 'text-emerald-500', external: true },
   { icon: MapPin, label: 'Location', value: 'Nagercoil, India', href: '#', color: 'text-pink' },
@@ -26,14 +23,12 @@ export const ContactSection = () => {
   const isInView = useInView(sectionRef, { once: false, margin: '-10%' });
   const [formState, setFormState] = useState({
     name: '',
-    email: '',
+    phone: '',
     subject: '',
     message: '',
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [whatsappUrl, setWhatsappUrl] = useState('');
-  const [emailFailed, setEmailFailed] = useState(false);
 
   const handleChange = (e) => {
     setFormState(prev => ({
@@ -42,31 +37,14 @@ export const ContactSection = () => {
     }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    setEmailFailed(false);
     const nextWhatsappUrl = buildContactWhatsAppUrl(formState);
 
-    try {
-      await sendContactMessage(formState);
-
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-      setWhatsappUrl(nextWhatsappUrl);
-      setFormState({ name: '', email: '', subject: '', message: '' });
-
-      window.open(nextWhatsappUrl, '_blank', 'noopener,noreferrer');
-    } catch (error) {
-      console.error('Error sending email:', error);
-      setIsSubmitting(false);
-      setEmailFailed(true);
-      setIsSubmitted(true);
-      setWhatsappUrl(nextWhatsappUrl);
-
-      window.open(nextWhatsappUrl, '_blank', 'noopener,noreferrer');
-    }
+    window.open(nextWhatsappUrl, '_blank', 'noopener,noreferrer');
+    setIsSubmitted(true);
+    setWhatsappUrl(nextWhatsappUrl);
+    setFormState({ name: '', phone: '', subject: '', message: '' });
   };
 
   return (
@@ -94,7 +72,7 @@ export const ContactSection = () => {
           className="text-center mb-16"
         >
           <Badge variant="gradient" className="mb-4">
-            <Mail className="w-3.5 h-3.5 mr-2" />
+            <MessageCircle className="w-3.5 h-3.5 mr-2" />
             Get In Touch
           </Badge>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold">
@@ -190,12 +168,10 @@ export const ContactSection = () => {
                       <CheckCircle className="w-8 h-8 text-success" />
                     </div>
                     <h3 className="text-2xl font-display font-bold text-foreground mb-2">
-                      {emailFailed ? 'Continue on WhatsApp' : 'Message Sent!'}
+                      Ready on WhatsApp!
                     </h3>
                     <p className="text-muted-foreground mb-6">
-                      {emailFailed
-                        ? `Email delivery failed, so send your filled details directly to WhatsApp (${contactPhone}) or email ${contactEmail}.`
-                        : `Sent to ${contactEmail}. Your details are also ready to send on WhatsApp (${contactPhone}).`}
+                      Your details are ready to send directly to WhatsApp ({contactPhone}).
                     </p>
                     {whatsappUrl && (
                       <div className="flex flex-wrap justify-center gap-3">
@@ -206,18 +182,17 @@ export const ContactSection = () => {
                           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm transition-colors"
                         >
                           <MessageCircle className="w-4 h-4" />
-                          Send on WhatsApp ({contactPhone})
+                          Open WhatsApp ({contactPhone})
                         </a>
                         <Button
                           type="button"
                           variant="outline"
                           onClick={() => {
                             setIsSubmitted(false);
-                            setEmailFailed(false);
                             setWhatsappUrl('');
                           }}
                         >
-                          {emailFailed ? 'Back to Form' : 'Send Another Message'}
+                          Send Another Message
                         </Button>
                       </div>
                     )}
@@ -240,14 +215,14 @@ export const ContactSection = () => {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-foreground mb-2">
-                          Email Address
+                          Phone Number
                         </label>
                         <Input
-                          type="email"
-                          name="email"
-                          value={formState.email}
+                          type="tel"
+                          name="phone"
+                          value={formState.phone}
                           onChange={handleChange}
-                          placeholder="yourmail@example.com"
+                          placeholder="+91 98765 43210"
                           required
                           className="bg-background/50"
                         />
@@ -288,19 +263,9 @@ export const ContactSection = () => {
                       variant="glow"
                       size="lg"
                       className="w-full"
-                      disabled={isSubmitting}
                     >
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Sending...
-                        </>
-                      ) : (
-                        <>
-                          <Send className="w-4 h-4 mr-2" />
-                          Send Message
-                        </>
-                      )}
+                      <MessageCircle className="w-4 h-4 mr-2" />
+                      Send on WhatsApp
                     </Button>
                   </form>
                 )}

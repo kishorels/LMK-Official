@@ -9,7 +9,7 @@ import {
   Infinity as InfinityIcon,
   Layers3,
   Lightbulb,
-  Mail,
+  MessageCircle,
   Phone,
 } from 'lucide-react';
 import Navigation from './components/Navigation';
@@ -222,24 +222,27 @@ export default function Portfolio() {
                 <JellyText>Have an idea, a project, or an opportunity? I’d love to hear from you.</JellyText>
               </p>
               <div className="contact-links">
-                {profile.email && (
-                  <a className="email" href={'mailto:' + profile.email}>
-                    <Mail size={18} />
-                    <JellyText>{profile.email}</JellyText>
-                    <ArrowUpRight size={16} />
-                  </a>
-                )}
                 {profile.phone && (
-                  <a
-                    className="email"
-                    href={profile.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Phone size={18} />
-                    <JellyText>{`${profile.phone} (WhatsApp)`}</JellyText>
-                    <ArrowUpRight size={16} />
-                  </a>
+                  <>
+                    <a
+                      className="email"
+                      href={profile.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle size={18} />
+                      <JellyText>{`WhatsApp: ${profile.phone}`}</JellyText>
+                      <ArrowUpRight size={16} />
+                    </a>
+                    <a
+                      className="email"
+                      href={`tel:${profile.phone.replace(/\s+/g, '')}`}
+                    >
+                      <Phone size={18} />
+                      <JellyText>{`Call: ${profile.phone}`}</JellyText>
+                      <ArrowUpRight size={16} />
+                    </a>
+                  </>
                 )}
               </div>
               <SocialLinks />

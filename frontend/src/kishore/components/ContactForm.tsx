@@ -1,53 +1,35 @@
 import { useState } from 'react';
-import { ArrowUpRight, LoaderCircle, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import {
   buildContactWhatsAppUrl,
-  contactEmail,
   contactPhone,
-  sendContactMessage,
 } from '../../lib/contactEmail';
 import JellyText from './JellyText';
 
 export default function ContactForm() {
-  const [sending, setSending] = useState(false),
-    [feedback, setFeedback] = useState(''),
+  const [feedback, setFeedback] = useState(''),
     [whatsappUrl, setWhatsappUrl] = useState('');
 
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
+  function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (sending) return;
     const form = e.currentTarget;
     const fields = new FormData(form);
     const payload = {
       name: String(fields.get('name')).trim(),
-      email: String(fields.get('email')).trim(),
+      phone: String(fields.get('phone')).trim(),
       subject: String(fields.get('subject')).trim(),
       message: String(fields.get('message')).trim(),
     };
     const nextWhatsappUrl = buildContactWhatsAppUrl(payload);
 
-    setSending(true);
-    setFeedback('');
-    setWhatsappUrl('');
-
-    try {
-      await sendContactMessage(payload);
-      form.reset();
-      setWhatsappUrl(nextWhatsappUrl);
-      const opened = window.open(nextWhatsappUrl, '_blank', 'noopener,noreferrer');
-      setFeedback(
-        opened
-          ? `Sent to ${contactEmail} and opened WhatsApp (${contactPhone}).`
-          : `Sent to ${contactEmail}. Tap below to also send on WhatsApp (${contactPhone}).`
-      );
-    } catch {
-      setWhatsappUrl(nextWhatsappUrl);
-      setFeedback(
-        `Email connection failed, but you can send your details directly to WhatsApp (${contactPhone}) below.`
-      );
-    } finally {
-      setSending(false);
-    }
+    const opened = window.open(nextWhatsappUrl, '_blank', 'noopener,noreferrer');
+    form.reset();
+    setWhatsappUrl(nextWhatsappUrl);
+    setFeedback(
+      opened
+        ? `Opened WhatsApp (${contactPhone}) with your details.`
+        : `Tap below to send your details on WhatsApp (${contactPhone}).`
+    );
   }
 
   return (
@@ -58,13 +40,13 @@ export default function ContactForm() {
           <input autoComplete="name" name="name" placeholder="Your name" maxLength={100} required />
         </label>
         <label>
-          <JellyText>Email</JellyText>
+          <JellyText>Phone Number</JellyText>
           <input
-            autoComplete="email"
-            type="email"
-            name="email"
-            placeholder="you@example.com"
-            maxLength={254}
+            autoComplete="tel"
+            type="tel"
+            name="phone"
+            placeholder="+91 98765 43210"
+            maxLength={20}
             required
           />
         </label>
@@ -84,9 +66,10 @@ export default function ContactForm() {
         />
       </label>
       <div className="form-actions">
-        <button className="button white" disabled={sending}>
-          <JellyText>{sending ? 'Sending…' : 'Send Message'}</JellyText>
-          {sending ? <LoaderCircle className="spin" size={18} /> : <ArrowUpRight size={18} />}
+        <button className="button white" type="submit">
+          <MessageCircle size={18} />
+          <JellyText>Send on WhatsApp</JellyText>
+          <ArrowUpRight size={18} />
         </button>
       </div>
       <p className="form-feedback" role="status">
@@ -101,7 +84,7 @@ export default function ContactForm() {
             rel="noopener noreferrer"
           >
             <MessageCircle size={17} />
-            <JellyText>{`Send on WhatsApp (${contactPhone})`}</JellyText>
+            <JellyText>{`Open WhatsApp (${contactPhone})`}</JellyText>
             <ArrowUpRight size={17} />
           </a>
         </div>

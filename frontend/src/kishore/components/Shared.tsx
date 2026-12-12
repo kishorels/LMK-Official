@@ -1,4 +1,4 @@
-import { Mail } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { profile, socials } from '../lib/content';
 import JellyText from './JellyText';
 export function Brand() {
@@ -34,9 +34,14 @@ export function SocialLinks() {
           <img src={'/kishore-media/icons/' + s.icon + '.webp'} alt="" width="20" height="20" />
         </a>
       ))}
-      {profile.email && (
-        <a href={'mailto:' + profile.email} aria-label="Email Kishore">
-          <Mail size={19} />
+      {profile.whatsappUrl && (
+        <a
+          href={profile.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="WhatsApp Kishore"
+        >
+          <MessageCircle size={19} />
         </a>
       )}
     </div>
